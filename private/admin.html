@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1736">
+  <meta name="robots" content="noindex,nofollow">
+  <title>祝福树后台 · 新年祝福树</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/xiaowei.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/wenkai.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/admin.css?v=3">
+</head>
+<body class="admin-body">
+  <!-- 登录 -->
+  <div id="loginView" class="login-view">
+    <div class="sky-deco" aria-hidden="true"></div>
+    <main class="login-card">
+      <div class="login-seal" aria-hidden="true">福</div>
+      <div class="login-eyebrow"><span>✦</span> 新年祝福树 · 2027 <span>✦</span></div>
+      <h1>欢迎你，<br>祝福树的主人</h1>
+      <p class="login-sub">这里可以看到祝福树的状态、专属好友链接，以及元旦解封后大家写给你的祝福。</p>
+      <form id="loginForm" novalidate>
+        <label class="login-label" for="loginPassword">后台口令</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" name="password" placeholder="输入后台口令" autocomplete="current-password" required>
+          <button type="button" id="pwToggle" class="pw-toggle" aria-label="显示或隐藏口令">显示</button>
+        </div>
+        <div class="login-error" id="loginError" role="alert" hidden></div>
+        <button type="submit" class="login-btn" id="loginBtn"><span id="loginBtnText">进入后台</span><span aria-hidden="true">✦</span></button>
+      </form>
+      <div class="login-hint">
+        <p>口令在首次启动时随机生成，保存在服务器的 <code>data/admin_password.txt</code>；也可以用环境变量 <code>ADMIN_PASSWORD</code> 指定。</p>
+        <p>后台只对局域网 IPv4 开放，本机 <code>127.0.0.1</code> 无法进入。</p>
+      </div>
+      <a class="login-back" href="/">← 去看看分享页</a>
+    </main>
+  </div>
+
+  <!-- 后台主界面 -->
+  <div id="dashView" class="dash-view" hidden>
+    <header class="dash-head">
+      <div class="dash-wrap head-inner">
+        <div class="dash-brand">
+          <div class="dash-logo" aria-hidden="true">✦</div>
+          <div>
+            <div class="dash-title">新年祝福树 · 后台</div>
+            <div class="dash-sub">只属于你的祝福树小屋</div>
+          </div>
+        </div>
+        <div class="head-right">
+          <span class="status-pill" id="statusPill"><i></i><span id="statusText">封存中</span></span>
+          <button type="button" class="ghost-btn" id="refreshBtn" title="刷新数据">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 10-2.4 5.7M20 5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>刷新</span>
+          </button>
+          <button type="button" class="ghost-btn" id="logoutBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H6.5A2.5 2.5 0 004 7.5v9A2.5 2.5 0 006.5 19H10M15 8l4 4-4 4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>退出</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-wrap dash-main">
+      <!-- 概览 -->
+      <section class="overview-card">
+        <div class="ov-left">
+          <div class="ov-eyebrow" id="ovEyebrow">距离元旦解封还有</div>
+          <div class="ov-count" id="ovCount">— —</div>
+          <div class="ov-date" id="ovDate">2027 年 1 月 1 日 00:00 自动解封</div>
+          <div class="ov-note" id="ovNote">解封前，祝福内容在后台同样不可见；只显示挂件、时间和来源。</div>
+        </div>
+        <div class="ov-stats">
+          <div class="stat">
+            <div class="stat-num"><span id="statWishes">0</span><small id="statCap">/ 44</small></div>
+            <div class="stat-label">已挂祝福</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="statInviteWishes">0</div>
+            <div class="stat-label">来自专属链接</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="statRegularWishes">0</div>
+            <div class="stat-label">来自常规链接</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num"><span id="statBound">0</span><small id="statInviteTotal">/ 0</small></div>
+            <div class="stat-label">专属链接已绑定</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分享链接 -->
+      <section class="panel share-panel">
+        <div class="panel-head">
+          <div class="ph-title">
+            <span class="ph-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.2 4.2 0 005.9 0l3-3a4.2 4.2 0 00-5.9-5.9l-1.2 1.2M14 10a4.2 4.2 0 00-5.9 0l-3 3a4.2 4.2 0 005.9 5.9l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+            <h2>分享链接</h2>
+          </div>
+          <p>把常规链接发给朋友们；专属链接会在后台悄悄告诉你“是谁挂的”。</p>
+        </div>
+        <div class="base-row">
+          <label for="shareBase">对外分享基址</label>
+          <div class="base-input-row">
+            <input id="shareBase" type="text" placeholder="例如 http://[240e:xxxx::1]:14121 或 https://wish.example.com" spellcheck="false" autocomplete="off">
+            <button type="button" class="primary-btn small" id="saveBaseBtn">保存</button>
+          </div>
+          <div class="base-hint" id="baseHint"></div>
+        </div>
+        <div class="link-box">
+          <div class="link-info">
+            <span class="link-tag regular">常规链接</span>
+            <code id="regularLink">—</code>
+          </div>
+          <button type="button" class="copy-btn" id="copyRegularBtn">复制</button>
+        </div>
+        <div class="link-note">
+          <span class="link-tag special">专属链接</span>
+          <span>在下方“专属好友链接”里为每位朋友单独生成，打开后页面和常规链接完全一样。</span>
+        </div>
+      </section>
+
+      <!-- 专属链接 -->
+      <section class="panel invite-panel">
+        <div class="panel-head">
+          <div class="ph-title">
+            <span class="ph-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.6 6.1.7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+            <h2>专属好友链接</h2>
+          </div>
+          <p>对方打开后，界面和常规链接完全一样，不会看到“专属”字样；后台会静默记录来源，并解锁两款隐藏挂件。</p>
+        </div>
+        <form id="inviteForm" class="invite-form" autocomplete="off">
+          <div class="if-field grow">
+            <label for="inviteLabel">给谁的？<em>（只有后台看得到）</em></label>
+            <input id="inviteLabel" type="text" maxlength="24" placeholder="比如：阿哲 / 大学室友 / 老同学" required>
+          </div>
+          <div class="if-field uses">
+            <label for="inviteUses">最多几个浏览器打开</label>
+            <select id="inviteUses">
+              <option value="1">1 个（仅本人）</option>
+              <option value="2" selected>2 个（本人 + 备用）</option>
+              <option value="3">3 个</option>
+              <option value="5">5 个</option>
+              <option value="0">不限</option>
+            </select>
+          </div>
+          <button type="submit" class="primary-btn" id="inviteCreateBtn"><span>生成专属链接</span><span aria-hidden="true">✦</span></button>
+        </form>
+        <div class="invite-list" id="inviteList"></div>
+      </section>
+
+      <!-- 祝福清单 -->
+      <section class="panel wishes-panel">
+        <div class="panel-head row">
+          <div>
+            <div class="ph-title">
+              <span class="ph-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 016.5 5h11A2.5 2.5 0 0120 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 8l7 5 7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <h2>祝福清单</h2>
+            </div>
+            <p id="wishesSub">封存期间只显示挂件、时间和来源；元旦 00:00 自动解密祝福。</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="ghost-btn dark" id="exportBtn" hidden>导出 JSON</button>
+          </div>
+        </div>
+        <div class="wish-list" id="wishList"></div>
+      </section>
+
+      <footer class="dash-foot">
+        <span>新年祝福树 · 本地 SQLite 存储 · 祝福加密保存</span>
+        <span class="dot">·</span>
+        <span>后台仅限局域网 IPv4 访问</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/ornaments.js?v=3"></script>
+  <script src="/static/js/admin.js?v=3"></script>
+</body>
+</html>

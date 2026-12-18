@@ -1,0 +1,18 @@
+# 运行数据（数据库、密钥、后台口令）
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 测试与临时文件
+.worktrees/
+.workbuddy-ai/
+.testdata*/
+*.log
+
+# 本地部署指引（不进开源仓库）
+.dir_guide

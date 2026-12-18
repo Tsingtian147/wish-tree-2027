@@ -1,0 +1,18 @@
+Fonts bundled with Wish Tree (subsetted to the glyphs used by this project)
+==========================================================================
+
+1. ZCOOL XiaoWei (站酷小薇体) — file: xiaowei.woff2
+   Source: https://github.com/google/fonts/tree/main/ofl/zcoolxiaowei
+   License: SIL Open Font License, Version 1.1
+   Copyright: ZCOOL (站酷) and the XiaoWei project authors.
+
+2. LXGW WenKai Lite (霞鹜文楷 Lite) — file: wenkai.woff2
+   Source: https://github.com/lxgw/LxgwWenKai-Lite
+   License: SIL Open Font License, Version 1.1
+   Copyright: LXGW (落霞孤鹜) and the WenKai project authors.
+
+Both fonts are redistributed here under the SIL Open Font License 1.1.
+The full license text is available at https://openfontlicense.org/
+
+Three.js r160 (static/vendor/three.min.js) is distributed under the MIT License;
+its license header is preserved at the top of the file.

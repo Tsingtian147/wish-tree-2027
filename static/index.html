@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1736">
+  <meta name="description" content="来给我的新年祝福树挂个祝福吧。想对我说的话先保密，元旦 00:00 一起拆开。">
+  <meta name="format-detection" content="telephone=no">
+  <title>新年祝福树 · 挂个新年祝福吧</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/xiaowei.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/wenkai.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/share.css?v=3">
+</head>
+<body>
+  <div id="app" class="app" data-mode="2d" data-revealed="false" data-ready="false">
+    <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+    <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand-pill" aria-label="新年祝福树 2027">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-name">新年祝福树</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-year">2027</span>
+      </div>
+      <div class="mode-switch" id="modeSwitch" data-mode="2d" role="tablist" aria-label="切换画面模式">
+        <span class="mode-thumb" aria-hidden="true"></span>
+        <button type="button" class="mode-btn is-active" data-mode="2d" role="tab" aria-selected="true" title="手绘绘本风格">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 16.5l4.6-4.4 3.6 3.4 3-2.6 4 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9.2" r="1.5" fill="currentColor"/></svg>
+          <span>2D<span class="m-long"> 手绘</span></span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="3d" role="tab" aria-selected="false" title="立体祝福树">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4.4 7.4L12 11.8l7.6-4.4M12 11.8v9.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>3D<span class="m-long"> 立体</span></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-head">
+      <h1 class="hero-title">
+        <span class="line1">来给我的祝福树</span>
+        <span class="line2">挂个<span class="gold"><span class="gold-inner">新年祝福</span></span>吧</span>
+      </h1>
+      <div class="lock-pill" id="lockPill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10.5" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 10V7.6a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.6" fill="currentColor"/></svg>
+        <span id="lockText">正在唤醒祝福树…</span>
+      </div>
+    </section>
+
+    <main class="stage" id="stage">
+      <div class="stage-inner" id="stageInner">
+        <div class="tree-wrap" id="treeWrap"></div>
+        <div class="canvas-wrap" id="canvasWrap" aria-hidden="true">
+          <canvas id="tree3d"></canvas>
+        </div>
+        <div class="mode-loading" id="modeLoading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="modeLoadingText">正在搭建立体祝福树…</span>
+        </div>
+      </div>
+      <div class="stage-hint" id="stageHint"></div>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="cta-card" id="ctaCard">
+        <div class="cta-badge" id="ctaBadge" aria-hidden="true"><span class="seal-char">福</span></div>
+        <div class="cta-copy">
+          <div class="cta-title" id="ctaTitle">正在连接祝福树…</div>
+          <div class="cta-sub" id="ctaSub">稍等一下，马上就好</div>
+        </div>
+        <button type="button" class="cta-btn" id="ctaBtn" disabled>
+          <span class="btn-long" id="ctaBtnLong">挂上我的祝福</span>
+          <span class="btn-short" id="ctaBtnShort">挂上祝福</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="foot-note">2027 · 把祝福挂在树上，把好日子过在手里</div>
+    </footer>
+  </div>
+
+  <!-- 写祝福的面板 -->
+  <div class="modal" id="composer" hidden>
+    <div class="modal-backdrop" data-close="composer"></div>
+    <section class="sheet composer-sheet" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
+      <div class="sheet-tape" aria-hidden="true"></div>
+      <button type="button" class="sheet-close" data-close="composer" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+      <header class="sheet-head">
+        <div class="sheet-eyebrow" id="composerEyebrow"><span>✦</span> 挂一条新年祝福 <span>✦</span></div>
+        <h2 id="composerTitle">挑个挂件，写句想对我说的话</h2>
+        <p class="sheet-lead" id="composerLead">挂件会替你挂在祝福树上，想对我说的话会加密封存，元旦 00:00 才能一起拆开。</p>
+      </header>
+
+      <div class="picker-head">
+        <span class="step-no">1</span>
+        <span class="step-title">选一个挂件</span>
+        <span class="picker-hint">点一下就能换</span>
+      </div>
+      <div class="orn-grid" id="ornGrid" role="radiogroup" aria-label="选择挂件"></div>
+      <div class="picked-note" id="pickedNote" aria-live="polite"></div>
+
+      <div class="form-head">
+        <span class="step-no">2</span>
+        <span class="step-title">写下想对我说的话</span>
+      </div>
+      <form id="wishForm" novalidate autocomplete="off">
+        <label class="field">
+          <span class="field-label">怎么称呼你 <em>（可不填，默认“一位朋友”）</em></span>
+          <input type="text" id="nicknameInput" name="nickname" maxlength="16" placeholder="比如：阿哲 / 隔壁小王" enterkeyhint="next">
+        </label>
+        <label class="field">
+          <span class="field-label">想对我说的话 <em>（也是你的新年祝福）</em></span>
+          <div class="textarea-wrap">
+            <textarea id="messageInput" name="message" rows="3" maxlength="160" placeholder="新的一年，想对我说的话都可以写在这里……" enterkeyhint="done"></textarea>
+            <span class="char-count" id="charCount">0 / 160</span>
+          </div>
+        </label>
+        <div class="form-error" id="formError" role="alert" hidden></div>
+        <div class="form-tip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10.5" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 10V7.6a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span id="composerTip">每个浏览器只能挂一条祝福，解封前可以随时修改；想对我说的话会加密保存，到点自动解封。</span>
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="submitBtnText">挂上祝福树</span>
+          <span class="submit-spark" aria-hidden="true">✦</span>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- 拆祝福的卡片 -->
+  <div class="modal" id="reader" hidden>
+    <div class="modal-backdrop" data-close="reader"></div>
+    <section class="sheet reader-sheet" role="dialog" aria-modal="true" aria-labelledby="readerName">
+      <button type="button" class="sheet-close" data-close="reader" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="reader-orn" id="readerOrn" aria-hidden="true"></div>
+      <div class="reader-tag" id="readerOrnName">挂件</div>
+      <div class="reader-mine" id="readerMine" hidden>这是你挂的祝福</div>
+      <div class="reader-letter">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p class="reader-message" id="readerMessage"></p>
+        <span class="quote-mark end" aria-hidden="true">”</span>
+      </div>
+      <div class="reader-from" id="readerName">一位朋友</div>
+      <div class="reader-time" id="readerTime"></div>
+      <button type="button" class="reader-next" id="readerNext">再拆一条 <span aria-hidden="true">✦</span></button>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/ornaments.js?v=3"></script>
+  <script src="/static/js/scene.js?v=3"></script>
+  <script src="/static/js/three-tree.js?v=3"></script>
+  <script src="/static/js/share.js?v=3"></script>
+</body>
+</html>

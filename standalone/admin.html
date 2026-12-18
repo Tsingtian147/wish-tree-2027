@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>我的祝福树 · 管理</title>
+<style>
+  :root { --bg:#0f1626; --card:#18213a; --line:#2a3654; --fg:#e8edf7; --sub:#93a0bd; --acc:#f0b35a; --err:#ff7b7b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; }
+  main { max-width:800px; margin:0 auto; padding:26px 14px 56px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+  h1 { font-size:19px; margin:0 0 6px; } h2 { font-size:15px; margin:0; }
+  .sub { color:var(--sub); font-size:13px; margin:0 0 14px; }
+  label { display:block; font-size:13px; color:var(--sub); margin-bottom:6px; }
+  input { flex:1; min-width:0; background:#0e1526; color:var(--fg); border:1px solid var(--line); border-radius:9px; padding:10px 12px; font-size:14px; outline:none; }
+  input:focus { border-color:var(--acc); }
+  button { background:var(--acc); color:#1b1408; border:0; border-radius:9px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--fg); border:1px solid var(--line); font-weight:400; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .err { color:var(--err); font-size:13px; min-height:20px; margin:10px 0 0; }
+  .wish { background:#0e1526; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; }
+  .wish b { color:var(--acc); } .wish small { color:var(--sub); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="loginCard" class="card">
+    <h1>我的祝福树 · 管理</h1>
+    <p class="sub">这个页面是单独部署的管理页，不内嵌任何密钥。请输入作者给你的「后端密钥」。</p>
+    <label for="keyInput">后端密钥</label>
+    <div class="row">
+      <input id="keyInput" type="password" autocomplete="off" placeholder="输入后端密钥">
+      <button id="loginBtn">查看</button>
+    </div>
+    <p id="err" class="err"></p>
+  </section>
+
+  <section id="mainCard" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h1>我的祝福树</h1><p class="sub" id="summary" style="margin:0"></p></div>
+        <button class="ghost" id="logoutBtn">退出</button>
+      </div>
+    </div>
+    <div class="card" id="contentCard" hidden>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2>收到的祝福</h2>
+        <button class="ghost" id="exportBtn">导出 JSON</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </section>
+</main>
+<script>
+/* ============================================================
+ * 部署配置（由部署方的 AI 按 README 填写）
+ * TREE_API_BASE：后端存储服务的基础地址 —— 必须由用户提供，不要自己猜
+ * 注意：这里绝不写入任何密钥！后端密钥由用户打开页面后自己输入。
+ * ============================================================ */
+var TREE_API_BASE = "";
+</script>
+<script>
+(function () {
+  'use strict';
+  var API = String(TREE_API_BASE || '').replace(/\/+$/, '');
+  var ORN = { hotpot:'火锅', lantern:'红灯笼', dumpling:'元宝饺', firework:'小烟花', koi:'锦鲤', kumquat:'金桔', redpacket:'压岁红包', tangyuan:'汤圆', candied_haw:'糖葫芦', star:'祈福星', lion:'醒狮', osmanthus:'金桂揽月' };
+  var $ = function (id) { return document.getElementById(id); };
+  var key = '';
+  var lastData = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function fmtTime(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('zh-CN', {hour12:false}); }
+
+  function showErr(msg) { $('err').textContent = msg || ''; }
+
+  function load() {
+    if (!API) { showErr('这个管理页还没填写 TREE_API_BASE（由用户提供），请先让部署的 AI 按 README 补全。'); return; }
+    showErr('');
+    fetch(API + '/api/tenant/overview', { headers: { 'X-Backend-Key': key }, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { status: r.status, data: j }; }); })
+      .then(function (r) {
+        if (r.status !== 200 || !r.data || r.data.ok === false) { showErr((r.data && r.data.message) || '读取失败'); return; }
+        lastData = r.data;
+        $('loginCard').hidden = true; $('mainCard').hidden = false;
+        try { sessionStorage.setItem('wt_tenant_admin_key', key); } catch (e) {}
+        var d = r.data;
+        $('summary').textContent = '已挂 ' + d.count + ' / ' + d.capacity + ' 条 ｜ ' + (d.revealed ? '已解封' : '解封时间 ' + fmtTime(d.reveal_at) + '（到点后才显示内容）');
+        if (d.revealed) {
+          $('contentCard').hidden = false;
+          $('list').innerHTML = (d.wishes || []).map(function (w) {
+            return '<div class="wish"><b>' + esc(w.nickname || '匿名') + '</b> <small>· ' + esc(ORN[w.ornament] || w.ornament) + ' · ' + esc(fmtTime(w.created_at)) + (w.edited ? ' · 修改过 ' + w.edit_count + ' 次' : '') + '</small><div>' + esc(w.message) + '</div></div>';
+          }).join('') || '<p class="sub">还没有收到祝福。</p>';
+        } else { $('contentCard').hidden = true; }
+      })
+      .catch(function () { showErr('网络出错了，请检查网络后再试'); });
+  }
+
+  $('loginBtn').onclick = function () { key = $('keyInput').value.trim(); if (!key) { showErr('请输入后端密钥'); return; } load(); };
+  $('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('logoutBtn').onclick = function () { key = ''; lastData = null; try { sessionStorage.removeItem('wt_tenant_admin_key'); } catch (e) {} $('mainCard').hidden = true; $('loginCard').hidden = false; $('keyInput').value = ''; };
+  $('exportBtn').onclick = function () {
+    if (!lastData) return;
+    var blob = new Blob([JSON.stringify(lastData, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-wish-tree.json'; a.click();
+  };
+  if (!API) { showErr('这个管理页还没填写 TREE_API_BASE（由用户提供），请先让部署的 AI 按 README 补全。'); }
+})();
+</script>
+</body>
+</html>
