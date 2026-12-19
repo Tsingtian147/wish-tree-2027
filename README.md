@@ -182,9 +182,10 @@ Tree/
 │  ├─ vendor/three.min.js    # Three.js r160（本地化，已去掉弃用警告）
 │  └─ fonts/                 # 子集化的中文手写字体（woff2）与许可说明
 ├─ standalone/
-│  ├─ standalone.html        # 单文件静态版（调用「托管存储 API」，顶部填 TREE_API_BASE / TREE_TOKEN）
+│  ├─ standalone.html        # 单文件静态版（由原版分享页打包而来，外观与原版一致；顶部填 TREE_API_BASE / TREE_TOKEN）
 │  └─ admin.html             # 静态版配套的管理页（单独部署，绝不内嵌密钥，打开后输入后端密钥）
 ├─ tools/build_fonts.py      # 修改界面文案后重新生成字体子集
+├─ tools/build_standalone.py # 把原版分享页（static/）重新打包成单文件静态版 standalone/standalone.html
 ├─ LICENSE                   # MIT
 └─ data/                     # 首次启动后生成（数据库、密钥、后台口令）
 ```
